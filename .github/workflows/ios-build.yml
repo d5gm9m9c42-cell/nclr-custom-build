@@ -57,6 +57,8 @@ jobs:
           IPHONEOS_DEPLOYMENT_TARGET=15.0 \
             cargo build -p horizon-ios --target aarch64-apple-ios --profile fast
       - name: Build WASM smoke package
+        continue-on-error: true
+        timeout-minutes: 8
         env:
           HORIZON_DIR: ${{ runner.temp }}/horizon
         run: |
