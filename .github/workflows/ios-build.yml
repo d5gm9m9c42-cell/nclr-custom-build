@@ -110,6 +110,14 @@ jobs:
             WASM_STD_DIR="$PWD/ios/wasm-std" \
             BUILD_DIR="$PWD/build-offline" DIST_DIR="$PWD/dist-offline" \
             bash ios/build.sh
+      - name: Upload official IPA (early, independent of PCL2)
+        uses: actions/upload-artifact@v4
+        with:
+          name: NCLR-V1.2.0-offline-unlocked
+          path: |
+            dist-offline/*.ipa
+            dist-offline/*.manifest.json
+          if-no-files-found: error
       - name: Package NCLR (PCL2 custom)
         env:
           HORIZON_DIR: ${{ runner.temp }}/horizon
@@ -128,14 +136,13 @@ jobs:
             BUILD_DIR="$PWD/build-pcl2" DIST_DIR="$PWD/dist-pcl2" \
             bash ios/build.sh
       - name: Upload IPA artifacts
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: NCLR-V1.2.0-custom-builds
+          name: NCLR-V1.2.0-PCL2-custom
           path: |
-            dist-offline/*.ipa
-            dist-offline/*.manifest.json
             dist-pcl2/*.ipa
             dist-pcl2/*.manifest.json
             ${{ runner.temp }}/nclr-compat-before.log
             ${{ runner.temp }}/nclr-compat-after.log
-          if-no-files-found: error
+          if-no-files-found: warn
