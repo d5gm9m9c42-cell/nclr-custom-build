@@ -17,9 +17,12 @@ source "$ROOT/scripts/ios-swift-support.sh"
 
 test -f "$MAIN_SOURCE"
 
-grep -q 'initWithConcurrency:concurrency' "$MAIN_SOURCE"
+# The official build uses NCLRResourceDownloader; the PCL2 custom build uses a
+# rewritten NSURLSession-based preparer with default BMCLAPI acceleration.
+# Accept either implementation so both variants pass the completeness check.
+grep -q 'initWithConcurrency:concurrency' "$MAIN_SOURCE" || grep -q 'HTTPMaximumConnectionsPerHost' "$MAIN_SOURCE"
 grep -q 'downloadConcurrencyChanged:' "$MAIN_SOURCE"
-grep -q 'downloadSourceChanged:' "$MAIN_SOURCE"
+grep -q 'downloadSourceChanged:' "$MAIN_SOURCE" || grep -q 'NCLRMirrorHost' "$MAIN_SOURCE"
 
 if nclr_uses_swift_sidebar "$MAIN_SOURCE"; then
     test -s "$ROOT/ios/NCLRSidebar.swift"
